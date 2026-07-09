@@ -1,0 +1,409 @@
+/* ============================================================
+   Pixel DAW — global theme + layout
+   Flat UI. No gradients, no glassmorphism, no heavy shadows.
+   ============================================================ */
+
+:root {
+  /* Visualizer */
+  --indigo:        #2f2d9b;
+  --indigo-deep:   #26246f;
+
+  /* Editor surface (light grey) */
+  --bg-0:          #d6d8db;   /* app background   */
+  --bg-1:          #d9dbde;   /* editor surface   */
+  --bg-2:          #d6d8db;   /* gutters          */
+  --bg-3:          #c6c9ce;   /* raised / hover   */
+
+  /* Grid dividers — faint dark lines on the light surface */
+  --grid-sub:      rgba(0, 0, 0, 0.030);  /* sub-beat line   */
+  --grid-line:     rgba(0, 0, 0, 0.055);  /* beat line       */
+  --grid-bar:      rgba(0, 0, 0, 0.100);  /* bar line        */
+  --row-white:     #dcdee1;   /* natural row      */
+  --row-black:     #d0d2d6;   /* accidental row   */
+
+  /* Piano keys */
+  --key-white:     #d6d8db;   /* same as the background */
+  --key-white-lit: #b9bcc2;
+  --key-black:     #2c2e3c;
+  --key-black-lit: #565866;
+
+  /* Notes (black) */
+  --note:          #1f2029;
+  --note-edge:     #0c0c12;
+  --note-hover:    #34353f;
+  --note-sel:      #0c0c12;
+  --note-sel-edge: #000000;
+
+  /* Text + accents */
+  --text:          #2a2c38;
+  --text-dim:      #6a6d78;
+  --text-mute:     #a2a5ad;
+  --accent:        #2bae76;
+  --accent-warm:   #d9a94e;
+  --playhead:      #ff5a5a;
+  --sel-box:       #2bae76;
+
+  --footer-h:      54px;
+  --line:          #bcbec4;   /* thin gray borders */
+
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "SFMono-Regular", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --pixel: "Pixelify Sans", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font);
+  text-transform: lowercase;   /* all UI text lowercase */
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+button, input { text-transform: lowercase; }
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--footer-h);
+  overflow: hidden;
+}
+
+/* ---------- Workspace grid ---------- */
+.workspace {
+  --viz-h: clamp(170px, 33vh, 320px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); /* ~65 / 35 */
+  /* The instrument panel spans an extra half-row so it's 50% taller than the
+     visualizer; the visualizer and piano roll keep their sizes and the FX panel
+     gives up the space. */
+  grid-template-rows: var(--viz-h) calc(var(--viz-h) * 0.5) minmax(0, 1fr);
+  grid-template-areas:
+    "viz  inst"
+    "roll inst"
+    "roll fx";
+  gap: 1px;                 /* 1px gaps read as thin borders */
+  background: var(--line);  /* shows through the gaps */
+  min-height: 0;
+  min-width: 0;
+}
+.panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.panel--viz  { grid-area: viz;  background: var(--bg-0); }
+.panel--inst { grid-area: inst; background: var(--bg-0); }
+.panel--roll { grid-area: roll; background: var(--bg-1); }
+.panel--fx   { grid-area: fx;   background: var(--bg-0); }
+
+/* ---------- Visualizer (rendering untouched) ---------- */
+.scene-canvas {
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  display: block;
+  border: 4px solid #2F2F2F;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- Piano roll (rendering untouched) ---------- */
+.roll-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: default;
+}
+/* MIDI drag-and-drop drop zone cue. */
+.panel--roll.drag-over::after {
+  content: "drop midi to import";
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 174, 118, 0.08);
+  border: 2px dashed var(--accent);
+  color: var(--accent);
+  font-family: var(--pixel);
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ---------- Instrument browser ---------- */
+.panel--inst {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+.inst-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.inst-thumb {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.inst-thumb.is-empty { cursor: default; }
+.inst-thumb.is-active { border-color: var(--text); }
+.inst-thumb svg { width: 100%; height: 100%; }
+.inst-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.inst-preview .inst-img { width: 88%; height: 88%; }
+
+.inst-preview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px;
+}
+.inst-preview svg { width: 80%; height: 80%; }
+
+.inst-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.inst-arrow {
+  background: none; border: none; cursor: pointer;
+  font-size: 18px; line-height: 1; color: var(--text);
+  padding: 4px 8px;
+}
+.inst-arrow:hover { color: var(--accent); }
+.inst-name {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--text);
+  letter-spacing: .02em;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+
+/* ---------- Effects panel (4-channel mixer) ---------- */
+.fx-mixer {
+  height: 100%;
+  display: flex;
+}
+.effect-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;   /* group sits at the panel's vertical centre */
+  padding-inline: 20px;
+  border-right: 1px solid var(--line);
+}
+.effect-column:last-child { border-right: none; }
+/* Only the label+knob group is offset, so the divider stays full-height. */
+.fx-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.effect-column.high .fx-control { transform: translateY(-40px); }
+.effect-column.low  .fx-control { transform: translateY(40px); }
+.fx-label {
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+.fx-knob {
+  --size: 62px;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: none;
+  background: var(--fx);
+  cursor: ns-resize;
+  touch-action: none;
+  padding: 0;
+}
+.fx-indicator {
+  /* A short, chunky notch inset near the outer edge — not a clock hand.
+     It still pivots around the knob's exact centre. */
+  position: absolute;
+  left: 50%;
+  top: 0;                                              /* top touches the knob edge */
+  width: 9.375px;                                      /* 50% wider */
+  height: 15px;                                        /* 50% longer */
+  margin-left: -4.6875px;                              /* centre horizontally */
+  background: var(--bg-0);                             /* reads as a cut-out */
+  border-radius: 0;                                    /* square notch */
+  transform-origin: 50% calc(var(--size) / 2);         /* rotate about knob centre */
+}
+
+/* ---------- Footer transport ---------- */
+.footer {
+  height: var(--footer-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 18px;
+  background: var(--bg-0);
+  border-top: 1px solid var(--line);
+  font-family: var(--pixel);
+}
+.ft-left, .ft-right { flex: 1 1 0; display: flex; align-items: center; }
+.ft-right { justify-content: flex-end; }
+.ft-center {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  height: 38px;   /* one fixed height for metronome / transport / bpm boxes */
+}
+/* Metronome toggle in its own thin bordered box. */
+.ft-metro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  cursor: pointer;
+  padding: 0;
+}
+.ft-metro:hover { color: var(--accent); }
+.ft-metro.is-active { color: var(--accent); }
+.ft-metro svg { display: block; }
+/* Transport group sits in its own thin bordered box. */
+.ft-transport {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid var(--line);
+  padding: 0 14px;
+}
+.ft-name { font-size: 24px; font-weight: 700; color: var(--text); }
+
+.ft-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text); padding: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ft-btn:hover { color: var(--accent); }
+.ft-btn.is-active { color: var(--accent); }
+.ft-btn svg { display: block; }
+
+/* Compact charcoal BPM stepper: value left, native-style arrows stacked right.
+   Stands alone; stretches to match the other footer boxes. */
+.ft-bpm {
+  display: flex;
+  align-items: center;
+  gap: 8px;                    /* space between the digits and the arrows */
+  padding: 0 7px 0 10px;
+  background: #23252e;
+  border-radius: 0;
+}
+.ft-bpm-val {
+  font-family: var(--pixel);
+  font-size: 28px;
+  line-height: 1;
+  color: #fff;
+}
+.ft-bpm-steppers {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+/* Export button + drop-up menu (matches the thin bordered footer boxes). */
+.ft-export { position: relative; }
+.ft-export-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 14px;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--pixel);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ft-export-btn:hover:not(:disabled) { color: var(--accent); }
+.ft-export-btn:disabled { color: var(--text-mute); cursor: wait; }
+/* Caret: points up (drop-up); flips down when the menu is open. */
+.ft-export-caret {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 5px solid currentColor;
+  transition: transform .12s ease;
+}
+.ft-export-btn.is-open .ft-export-caret { transform: rotate(180deg); }
+.ft-export-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  min-width: 96px;
+  flex-direction: column;
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  z-index: 20;
+}
+.ft-export-menu:not([hidden]) { display: flex; }
+.ft-export-menu[hidden] { display: none; }
+.ft-export-menu button {
+  background: none;
+  border: none;
+  padding: 9px 14px;
+  text-align: left;
+  font-family: var(--pixel);
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+.ft-export-menu button:hover { background: var(--bg-3); color: var(--text); }
+.ft-step {
+  background: none; border: none; cursor: pointer;
+  color: #cfd0d4;
+  line-height: 0; padding: 0;
+}
+.ft-step:hover { color: #fff; }
+
+/* ---------- Responsive: stack right panels below the visualizer ---------- */
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: clamp(150px, 28vh, 260px) auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "viz"
+      "inst"
+      "fx"
+      "roll";
+  }
+  .footer { flex-wrap: wrap; height: auto; padding: 8px 14px; }
+  .ft-left, .ft-center, .ft-right { flex: 1 1 auto; justify-content: center; }
+}

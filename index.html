@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <main class="workspace">
+      <!-- Existing pixel visualizer (rendering untouched) -->
+      <section id="visualizer" class="panel panel--viz">
+        <canvas id="scene-canvas" class="scene-canvas"></canvas>
+      </section>
+
+      <!-- Instrument browser -->
+      <aside id="instrument-panel" class="panel panel--inst"></aside>
+
+      <!-- Existing piano roll (rendering untouched) -->
+      <section id="editor" class="panel panel--roll">
+        <canvas id="roll-canvas" class="roll-canvas"></canvas>
+      </section>
+
+      <!-- Effects -->
+      <aside id="fx-panel" class="panel panel--fx"></aside>
+    </main>
+
+    <!-- Transport footer -->
+    <footer id="footer" class="footer"></footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
