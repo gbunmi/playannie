@@ -1,8 +1,8 @@
-# Pixel DAW — browser music playground
+# annie - browser music playground
 
 A frontend-only, framework-free music playground: a professional-style MIDI piano
 roll paired with a cozy, music-reactive pixel-art visualizer. Vanilla HTML/CSS +
-ES6 modules, Web Audio API. No build step.
+ES6 modules, Web Audio API.
 
 ## Run
 
