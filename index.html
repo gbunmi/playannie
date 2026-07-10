@@ -10,11 +10,47 @@
   <link rel="stylesheet" href="./styles/main.css" />
 </head>
 <body>
+  <!-- Preloader: the Annie face animates from state 1 (welcome) to state 2
+       (have fun!), then fades to reveal the app. -->
+  <div id="preloader" aria-hidden="true">
+    <div class="pl-inner">
+      <div class="pl-face">
+        <img class="pl-a" src="./assets/logo1.svg" alt="Annie" />
+        <img class="pl-b" src="./assets/logo2.svg" alt="" />
+      </div>
+      <div class="pl-text"><span class="pl-type" data-el="pltype"></span><span class="pl-cursor"></span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var pre = document.getElementById("preloader");
+      if (!pre) return;
+      var el = pre.querySelector('[data-el="pltype"]');
+      function type(text, speed) {                 // typewriter reveal
+        var i = 0;
+        (function step() {
+          el.textContent = text.slice(0, i);
+          if (i < text.length) { i++; setTimeout(step, speed); }
+        })();
+      }
+      type("welcome", 95);                          // state 1 (3s)
+      setTimeout(function () {                       // state 2 (3s)
+        pre.classList.add("state2");
+        type("have fun!", 95);
+      }, 3000);
+      setTimeout(function () {                        // reveal app after ~6s
+        pre.classList.add("hidden");
+        setTimeout(function () { if (pre.parentNode) pre.remove(); }, 600);
+      }, 6000);
+    })();
+  </script>
+
   <div id="app">
     <main class="workspace">
-      <!-- Existing pixel visualizer (rendering untouched) -->
+      <!-- Pixel visualizer (switchable scenes) -->
       <section id="visualizer" class="panel panel--viz">
         <canvas id="scene-canvas" class="scene-canvas"></canvas>
+        <button id="scene-toggle" class="scene-toggle" title="Switch scene">yard</button>
       </section>
 
       <!-- Instrument browser -->

@@ -13,6 +13,12 @@ export class AnimationEngine {
   // Transport state no longer affects the scene; kept so callers stay simple.
   setPlaying() {}
 
+  // Swap the active scene (both scenes share the canvas). The caller sizes it.
+  setScene(scene) {
+    this.scene = scene;
+    if (this._lastNow != null) this._update(this._lastNow);
+  }
+
   start() {
     this._update(performance.now()); // paint one frame immediately (rAF may be throttled)
     const tick = (now) => {
@@ -25,6 +31,7 @@ export class AnimationEngine {
   stop() { if (this._raf) cancelAnimationFrame(this._raf); this._raf = null; }
 
   _update(now) {
+    this._lastNow = now;
     const t = (now - this._t0) / 1000;
     this.scene.render({
       t,

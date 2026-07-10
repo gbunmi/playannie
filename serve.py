@@ -1,9 +1,11 @@
 """Static dev server that disables caching, so edited JS/CSS modules are always
 served fresh (plain `python -m http.server` lets browsers cache ES modules)."""
 import http.server
+import os
 import socketserver
 
-PORT = 5180
+# Use the port assigned via the PORT env var (preview harness), else default.
+PORT = int(os.environ.get("PORT", 5180))
 
 
 class NoCacheHandler(http.server.SimpleHTTPRequestHandler):

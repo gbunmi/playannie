@@ -5,10 +5,10 @@
 
 // Values are live effect amounts (0..1) applied to the audio engine.
 const EFFECTS = [
-  { id: "tape",   label: "tape",   color: "#2f7fd6", value: 0 },
-  { id: "reverb", label: "reverb", color: "#d9542b", value: 0 },
-  { id: "grain",  label: "grain",  color: "#6b3fb0", value: 0 },
-  { id: "delay",  label: "delay",  color: "#2f8f6f", value: 0 },
+  { id: "tape",   label: "tape",   color: "#1C7FDB", value: 0 },
+  { id: "reverb", label: "reverb", color: "#D85E39", value: 0 },
+  { id: "grain",  label: "grain",  color: "#593D89", value: 0 },
+  { id: "delay",  label: "delay",  color: "#358978", value: 0 },
 ];
 
 const MIN_ANGLE = -135; // degrees at value 0

@@ -21,7 +21,15 @@ export class FooterTransport {
 
   _build() {
     this.root.innerHTML = `
-      <div class="ft-left"><span class="ft-name">${this.name}</span></div>
+      <div class="ft-left">
+        <svg class="ft-logo" viewBox="40 12.236 61.088 15.528" role="img" aria-label="${this.name}" xmlns="http://www.w3.org/2000/svg">
+          <path d="M42.136 27.764V25.7H40V18.524H42.136V16.436H49.24V18.524H51.424V24.788H53.56V27.764H50.704V25.7H49.24V27.764H42.136ZM42.832 24.788H48.544V19.412H42.832V24.788Z" fill="currentColor"/>
+          <path d="M55.75 27.764V16.436H64.99V18.524H67.15V27.764H64.294V19.412H58.582V27.764H55.75Z" fill="currentColor"/>
+          <path d="M70.0703 27.764V16.436H79.3103V18.524H81.4703V27.764H78.6143V19.412H72.9023V27.764H70.0703Z" fill="currentColor"/>
+          <path d="M84.3906 27.764V16.436H87.2226V27.764H84.3906ZM84.3906 15.236V12.236H87.2226V15.236H84.3906Z" fill="currentColor"/>
+          <path d="M91.8235 27.764V25.7H89.6875V18.524H91.8235V16.436H98.9275V18.524H101.088V21.476H98.2315V19.412H92.5195V20.588H96.8155V23.588H92.5195V24.788H98.2315V22.676H101.088V25.676H98.9275V27.764H91.8235Z" fill="currentColor"/>
+        </svg>
+      </div>
       <div class="ft-center">
         <button class="ft-metro" data-act="metro" title="Metronome">${ICONS.metro}</button>
         <div class="ft-transport">

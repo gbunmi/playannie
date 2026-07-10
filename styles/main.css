@@ -74,6 +74,66 @@ button, input { text-transform: lowercase; }
   overflow: hidden;
 }
 
+/* ---------- Preloader ---------- */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #dcdcdc;                 /* same grey as the logo artwork */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .55s ease;
+}
+#preloader.hidden { opacity: 0; pointer-events: none; }
+.pl-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pl-face {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  animation: pl-bob 1.8s ease-in-out infinite;
+}
+.pl-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  transition: opacity .3s ease;
+}
+.pl-text {
+  height: 22px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pixel);
+  font-size: 16px;
+  color: #1e1e1e;
+  white-space: nowrap;
+}
+.pl-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 3px;
+  background: #1e1e1e;
+  animation: pl-blink .7s steps(1) infinite;
+}
+@keyframes pl-blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+/* Face state 1 shown by default; .state2 cross-fades to state 2. */
+.pl-b { opacity: 0; }
+#preloader.state2 .pl-a { opacity: 0; }
+#preloader.state2 .pl-b { opacity: 1; }
+@keyframes pl-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
 /* ---------- Workspace grid ---------- */
 .workspace {
   --viz-h: clamp(170px, 33vh, 320px);
@@ -114,6 +174,24 @@ button, input { text-transform: lowercase; }
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+/* Scene switch — sits inside the framed scene, top-right. */
+.scene-toggle {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  z-index: 4;
+  padding: 4px 10px;
+  background: rgba(30, 30, 30, 0.72);
+  border: 1px solid rgba(242, 230, 200, 0.5);
+  color: #f2e6c8;
+  font-family: var(--pixel);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+.scene-toggle:hover { background: rgba(30, 30, 30, 0.92); border-color: #f2e6c8; }
+.scene-toggle:active { transform: translateY(1px); }
 
 /* ---------- Piano roll (rendering untouched) ---------- */
 .roll-canvas {
@@ -302,7 +380,7 @@ button, input { text-transform: lowercase; }
   border: 1px solid var(--line);
   padding: 0 14px;
 }
-.ft-name { font-size: 24px; font-weight: 700; color: var(--text); }
+.ft-logo { height: 20px; width: 79px; display: block; color: var(--text); }
 
 .ft-btn {
   background: none; border: none; cursor: pointer;

@@ -7,6 +7,7 @@ import { Selection } from "./editor/Selection.js";
 import { PianoRoll } from "./editor/PianoRoll.js";
 import { parseMidi } from "./editor/MidiImport.js";
 import { PixelScene } from "./visualizer/PixelScene.js";
+import { SuburbScene } from "./visualizer/SuburbScene.js";
 import { AnimationEngine } from "./visualizer/AnimationEngine.js";
 import { exportProject } from "./audio/Export.js";
 import { InstrumentBrowser } from "./ui/InstrumentBrowser.js";
@@ -38,9 +39,25 @@ const scheduler = new Scheduler(audio, store);
 scheduler.setTempo(DEFAULT_TEMPO);
 scheduler.setLoop(true); // the piano roll always loops
 
-// --- visualizer ---
-const scene = new PixelScene(document.getElementById("scene-canvas"));
-const anim = new AnimationEngine(scene, audio);
+// --- visualizer (two switchable scenes sharing one canvas) ---
+const sceneCanvas = document.getElementById("scene-canvas");
+const scenes = [
+  { name: "yard",   scene: new PixelScene(sceneCanvas) },
+  { name: "drive",  scene: new SuburbScene(sceneCanvas) },
+];
+let sceneIndex = 0;
+const anim = new AnimationEngine(scenes[sceneIndex].scene, audio);
+const activeScene = () => scenes[sceneIndex].scene;
+
+const sceneToggle = document.getElementById("scene-toggle");
+sceneToggle.textContent = scenes[sceneIndex].name;
+sceneToggle.onclick = () => {
+  sceneIndex = (sceneIndex + 1) % scenes.length;
+  const next = scenes[sceneIndex];
+  next.scene.resize();
+  anim.setScene(next.scene);
+  sceneToggle.textContent = next.name;
+};
 
 // --- editor ---
 const colors = readColors();
@@ -168,7 +185,7 @@ editorEl.addEventListener("drop", (e) => {
 
 // --- layout / resize ---
 function layout() {
-  scene.resize();
+  activeScene().resize();
   roll.resize();
 }
 const ro = new ResizeObserver(() => layout());
@@ -181,4 +198,4 @@ roll.centerVertically(59); // center on the chord range (C#3–A4)
 anim.start();
 
 // Expose a tiny handle for debugging / future extension.
-window.playground = { audio, store, selection, scheduler, roll, scene, instruments, fx, footer };
+window.playground = { audio, store, selection, scheduler, roll, scenes, anim, instruments, fx, footer };
